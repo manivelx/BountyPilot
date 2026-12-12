@@ -276,7 +276,7 @@ def _mission_lifecycle(mid,mission_row):
         'execution_outcome_unknown':unknown}
 
 @app.get('/')
-async def index():return HTMLResponse(Path('web/index.html').read_text(encoding='utf8').replace('__BP_VERSION__',__version__))
+async def index():return HTMLResponse(Path('web/workbench.html').read_text(encoding='utf8').replace('__BP_VERSION__',__version__))
 @app.get('/favicon.ico')
 async def favicon():return PlainTextResponse('',status_code=204)
 @app.get('/health')
