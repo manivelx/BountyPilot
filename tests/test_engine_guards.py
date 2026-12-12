@@ -15,7 +15,7 @@ def test_engine_has_no_legacy_controller_planner():
 
 def test_package_uses_current_version():
     import app
-    assert app.__version__=='12.0.2'
+    assert app.__version__=='1.0.0'
 
 def test_waiting_for_operator_state_exists():
     from app.models import State
