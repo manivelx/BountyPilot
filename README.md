@@ -1,4 +1,4 @@
-# BountyPilot v13.0.1
+# BountyPilot v1.0.0
 
 <p align="center">
   <img src="web/bountypilot-logo.png" alt="BountyPilot" width="520">
@@ -14,12 +14,12 @@
   <img src="https://img.shields.io/badge/framework-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS frontend">
   <img src="https://img.shields.io/badge/theme-red%20%26%20white-d81b3f?style=flat-square" alt="Red and white theme">
-  <img src="https://img.shields.io/badge/version-13.0.1-d81b3f?style=flat-square" alt="Version 13.0.1">
+  <img src="https://img.shields.io/badge/version-1.0.0-d81b3f?style=flat-square" alt="Version 1.0.0">
 </p>
 
 > **AI proposes. BountyPilot decides. Kali executes. Evidence proves.**
 
-v12.0.0 is a ground-up visual rebuild of the frontend on a **Red & White** design system (light-first, with a genuinely distinct dark variant, not an inversion) plus a command palette, keyboard navigation, and a reworked Watchfloor terminal. See `docs/CHANGELOG.md` for the full history of how it got here.
+BountyPilot 1.0.0 includes a ground-up visual rebuild of the frontend on a **Red & White** design system (light-first, with a genuinely distinct dark variant, not an inversion) plus a command palette, keyboard navigation, and a reworked Watchfloor terminal. See `docs/CHANGELOG.md` for the full history of how it got here.
 
 ## What BountyPilot is
 
@@ -27,13 +27,9 @@ BountyPilot is the authoritative control plane for an AI-assisted security asses
 
 The product is **Kali-first and Kali-only as a BountyPilot runtime**. Windows is not a supported BountyPilot runtime. If you use Windows on the host machine, it may provide the external LM Studio service that exposes Qwen3-14B to the Kali VM; the BountyPilot control plane and security-tool execution remain in Kali.
 
-## What's new in v13.0.1 — five-screen UI backed by real APIs
+## BountyPilot 1.0.0 — initial public release
 
-v13 adds a new, additional interface (`web/v13.html`, served from the same backend) built
-around five screens (Live, Needs You, Findings & Evidence, Plan, Rules & Setup) and four
-drawers (Terminal, Chat, Event Log, Inspector), with every control calling a real backend
-endpoint — no mock data, no fabricated state. The original v12 frontend (`web/index.html`,
-described below) is unchanged and still fully supported; v13 does not replace it.
+The initial public release includes the five-screen operator interface (Live, Needs You, Findings & Evidence, Plan, Rules & Setup) and four drawers (Terminal, Chat, Event Log, Inspector). Its controls are connected to real backend endpoints; the interface does not rely on fabricated mission data.
 
 - **Program lifecycle**: create a program with zero missions (`POST /api/programs/bare`),
   reversible archive/restore, metadata-only editing — all additive, all tested.
@@ -46,15 +42,11 @@ described below) is unchanged and still fully supported; v13 does not replace it
 - **Inspector**: real model-request trace, context bundles, and retrieved memory — not
   placeholder categories.
 
-See `docs/V13-API-CONTRACTS.md` for full API contracts, architecture notes, security notes,
-and setup/upgrade instructions, and `docs/CHANGELOG.md` for the complete history.
+See `docs/API-CONTRACTS.md` for API contracts, architecture notes, security notes and setup instructions. See `docs/CHANGELOG.md` for the initial release contents and `docs/future-plans/` for explicitly deferred plans.
 
-The underlying Python package (`app.__version__`) remains **12.0.2** — the v13 additions are
-new routes and a new static page layered on top of it, not a rewrite of the engine,
-orchestrator, or policy code, which are unchanged from v12.0.2. `GET /api/ui/contract`
-reports the v13 UI/API contract version (`13.0.0`) separately from the package version.
+The application, package and UI/API contract report version **1.0.0**. This is the first public release of the repository; internal development snapshots are not presented as earlier public releases.
 
-## What's new in v12.0.2 — Mission Control
+## Mission Control
 
 A structural redesign of the shell and the Watchfloor, not a reskin.
 
@@ -65,14 +57,14 @@ A structural redesign of the shell and the Watchfloor, not a reskin.
 - **Grouped sidebar** — Mission / Assessment / Evidence & reporting / System — with every destination listed once, `aria-current` on the active item, evidence/finding counts, and no duplicate "Current mission" card.
 - **Timeline is now a real page**: full recorded history with search and Commands / Decisions / Issues filters. It was previously a byte-for-byte copy of the Watchfloor. The redundant Overview entry was removed from the sidebar (old links still resolve to the Watchfloor).
 
-## What's new in v12.0.1
+## Memory, branding and navigation
 
 - **Memory contradiction supersession** — a new memory that shares a `contradiction_key` with different, still-active content in the same Program (or run) now retires the older one (`temporal_state='superseded'`, `valid_to` set, removed from full-text index). Identical content and a row's own re-upsert never supersede. This is the write side of what `retrieve()` already filtered.
 - **Brand colour fixes** — all four logo files are recoloured from blue to the brand red; leftover blue in light-theme nav, avatar, sidebar, Watchfloor provider strip, terminal and Glass layer is gone; browser theme colour is red.
 - **One icon system** — every unicode glyph icon (☰ ↻ × ▣ ◈ ☷ ◇ ⚑ ★ ☆ ● ✓ ✦) replaced with the SVG sprite, so stroke weight and colour match everywhere.
 - **Navigation/UX** — opens the pinned (else latest) Program straight into its Watchfloor instead of an empty form; light-theme form fields are light; readable disabled buttons; Autopilot controls no longer clip; mobile header and provider grid fixed; visible keyboard focus.
 
-## What's new in v12.0.0
+## Visual design and operator workflow
 
 - **Red & White design system** — rebuilt from the token level up, not a reskin. Brand red (navigation, primary actions, the logo) and status red (failed/error) are deliberately different hues so they never read as the same signal. Light is the default base; dark is a fully separate, tuned palette, switchable anytime from Settings & appearance.
 - **Command palette** (`Ctrl`/`⌘` + `K`) — jump to any of the 15 views, or straight into a running Program, without touching the mouse. Type to filter, arrow keys to move, `Enter` to go.
@@ -216,7 +208,7 @@ Density (compact/comfortable), sidebar width, and which Watchfloor panels are sh
 ## Quick start — Kali
 
 ```bash
-cd ~/BountyPilot-v12.0.0
+cd ~/BountyPilot
 
 python3 -m venv venv
 source venv/bin/activate
@@ -298,7 +290,7 @@ The automated test suite is run by GitHub Actions on pushes and pull requests to
 ## Repository layout
 
 ```text
-BountyPilot-v12.0.0/
+BountyPilot/
 +-- app/                  # FastAPI control plane and domain services
 +-- web/                  # Watchfloor UI, themes and branding assets
 +-- tests/                # Regression and architecture tests
@@ -356,8 +348,8 @@ STOP preserves Mission state, evidence and history. An uncertain process outcome
 ## Documentation
 
 - `docs/CHANGELOG.md` — full release history
-- `docs/V11-ARCHITECTURE.md`, `docs/V11-BUILD.md` — architecture and build notes
-- `docs/CONTROLDesk-INTEGRATION-AUDIT.md` — UI prototype inventory and route map from the original ControlDesk integration pass
+- `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md` — architecture and build notes
+- `docs/CONTROLDesk-INTEGRATION-AUDIT.md` and `docs/V13.0.1-RELEASE-AUDIT.md` — UI prototype inventory and route map from the original ControlDesk integration pass
 
 ## License / project status
 
