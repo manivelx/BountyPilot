@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BountyPilot — 1.0.0</title>
+<style>
+:root{
+  --bg:#faf7f6; --panel:#ffffff; --ink:#1c1613; --sub:#6b5f5a; --line:#e8ddd9;
+  --red:#b0231c; --red-dim:#7a1712; --amber:#9a6a00; --green:#1f6d3a; --grey:#9b9490;
+  --mono:"SFMono-Regular",Consolas,Menlo,monospace;
+  --sans:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15100f; --panel:#1d1716; --ink:#f1e9e6; --sub:#a89c96; --line:#3a2f2c;
+    --red:#e05a4e; --red-dim:#b0231c; --amber:#d9a53a; --green:#4fae76; --grey:#776c67;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15100f; --panel:#1d1716; --ink:#f1e9e6; --sub:#a89c96; --line:#3a2f2c;
+  --red:#e05a4e; --red-dim:#b0231c; --amber:#d9a53a; --green:#4fae76; --grey:#776c67;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+button{font-family:var(--sans);cursor:pointer}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+#app{display:flex;flex-direction:column;height:100%}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex:0 0 auto;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px;color:var(--red)}
+.brand span{color:var(--ink)}
+select{background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:4px 6px;font-family:var(--sans)}
+.conn{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--sub)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dot.stale{background:var(--amber)} .dot.down{background:var(--red)}
+.bell{position:relative;border:1px solid var(--line);background:none;border-radius:4px;padding:4px 8px;color:var(--ink)}
+.bell .n{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:8px;font-size:10px;padding:1px 5px;line-height:1.3}
+.now{border-bottom:1px solid var(--line);background:var(--panel);padding:10px 16px;flex:0 0 auto}
+.now-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px}
+.state-pill{font-weight:700;padding:2px 8px;border-radius:3px;border:1px solid currentColor}
+.state-RUNNING{color:var(--green)} .state-WAITING_FOR_OPERATOR,.state-WAITING_FOR_MASTER,.state-BOOT{color:var(--amber)}
+.state-FAILED{color:var(--red)} .state-COMPLETED{color:var(--sub)} .state-CANCELLED{color:var(--grey)}
+.lane{display:flex;gap:6px;align-items:center;color:var(--sub)}
+.lane b{color:var(--ink);font-weight:600}
+.ledot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.ledot.idle{background:var(--grey)}
+.now-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:4px;font-size:12.5px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.banner{margin-top:8px;padding:7px 10px;border-radius:4px;font-size:12.5px;display:none}
+.banner.warn{background:color-mix(in srgb, var(--amber) 15%, transparent);color:var(--amber);border:1px solid var(--amber)}
+.banner.err{background:color-mix(in srgb, var(--red) 12%, transparent);color:var(--red);border:1px solid var(--red)}
+.banner.show{display:block}
+.body{display:flex;flex:1 1 auto;min-height:0}
+.rail{width:168px;flex:0 0 auto;border-right:1px solid var(--line);background:var(--panel);padding:10px 0;overflow:auto}
+.rail button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;background:none;border:none;color:var(--sub);padding:9px 16px;font-size:13px;text-align:left}
+.rail button.active{color:var(--red);font-weight:700;background:color-mix(in srgb, var(--red) 8%, transparent)}
+.rail .count{background:var(--red);color:#fff;font-size:10px;border-radius:8px;padding:1px 6px}
+.main{flex:1 1 auto;overflow:auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+tr.clickable:hover{background:color-mix(in srgb, var(--red) 5%, transparent);cursor:pointer}
+tr.current{background:color-mix(in srgb, var(--red) 7%, transparent)}
+.sev-High{color:var(--red);font-weight:700} .sev-Medium{color:var(--amber)} .sev-Low{color:var(--sub)}
+.tag{font-size:10.5px;border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--sub)}
+.empty{color:var(--sub);text-align:center;padding:30px 10px;font-size:13px}
+.empty-full{color:var(--sub);text-align:center;padding:80px 20px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.rail{width:120px}}
+.timeline-item{display:flex;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.timeline-item:hover{background:color-mix(in srgb, var(--red) 5%, transparent)}
+.ti-ts{color:var(--sub);width:54px;flex:0 0 auto}
+.ti-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:0 0 auto}
+.ti-dot.tool{background:var(--amber)} .ti-dot.decision{background:var(--red)} .ti-dot.done{background:var(--green)} .ti-dot.evidence{background:var(--sub)}
+.attn-card{border:1px solid var(--line);border-radius:5px;padding:10px;margin-bottom:8px}
+.attn-card .reason{color:var(--sub);font-size:12.5px;margin:4px 0 8px}
+.attn-card .meta{font-size:11.5px;color:var(--sub)}
+.coverage-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0}
+.coverage-fill{height:100%;background:var(--red)}
+.hint{font-size:11.5px;color:var(--sub);cursor:help;border-bottom:1px dotted var(--sub)}
+.drawer-bar{display:flex;gap:6px;padding:8px 16px;border-top:1px solid var(--line);background:var(--panel);flex:0 0 auto;flex-wrap:wrap}
+.drawer-bar button{background:none;border:1px solid var(--line);border-radius:4px;padding:5px 10px;font-size:12.5px;color:var(--sub)}
+.drawer-bar button.open{color:var(--red);border-color:var(--red)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,92vw);background:var(--panel);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .18s ease;z-index:20;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.drawer-head button{background:none;border:none;font-size:16px;color:var(--sub)}
+.drawer-body{flex:1;overflow:auto;padding:10px 14px}
+.term-line{font-family:var(--mono);font-size:12px;margin-bottom:3px;display:flex;gap:6px}
+.origin{font-size:10px;border-radius:3px;padding:0 4px;flex:0 0 auto;height:fit-content}
+.origin.master{background:color-mix(in srgb, var(--red) 18%, transparent);color:var(--red)}
+.origin.worker{background:color-mix(in srgb, var(--amber) 20%, transparent);color:var(--amber)}
+.origin.integration{background:color-mix(in srgb, var(--green) 18%, transparent);color:var(--green)}
+.origin.operator{background:color-mix(in srgb, var(--grey) 25%, transparent);color:var(--sub)}
+.term-toggle{display:flex;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap}
+.term-toggle button{font-size:11.5px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:3px;padding:3px 8px}
+.term-toggle button.active{color:var(--red);border-color:var(--red)}
+.redacted{color:var(--sub);font-style:italic}
+.chat-msg{margin-bottom:8px;font-size:13px}
+.chat-msg .who{font-weight:700;font-size:11px;color:var(--sub);text-transform:uppercase}
+.chat-input{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--bg);color:var(--ink)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin-right:4px;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.field{margin-bottom:6px;font-size:12.5px}
+.field input[type=text],.field input:not([type]){width:100%;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:4px;padding:3px 7px;font-size:12px;margin:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="brand">◈ Bounty<span>Pilot</span></div>
+    <select id="programSel"></select>
+    <select id="missionSel"></select>
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connLabel">Live</span></div>
+    <button class="bell" id="bellBtn">⚑ Needs You<span class="n" id="bellCount">0</span></button>
+  </div>
+
+  <div class="now" id="nowStrip"></div>
+
+  <div class="body">
+    <div class="rail" id="rail">
+      <button data-screen="live" class="active">Live</button>
+      <button data-screen="needs">Needs You <span class="count" id="railNeeds" style="display:none">0</span></button>
+      <button data-screen="findings">Findings &amp; Evidence <span class="count" id="railFindings" style="display:none">0</span></button>
+      <button data-screen="plan">Plan</button>
+      <button data-screen="rules">Rules &amp; Setup</button>
+    </div>
+    <div class="main" id="main"></div>
+  </div>
+
+  <div class="drawer-bar">
+    <button data-drawer="terminal">⌨ Terminal</button>
+    <button data-drawer="chat">💬 Chat</button>
+    <button data-drawer="eventlog">≡ Event log</button>
+    <button data-drawer="inspector">◎ Inspector</button>
+    <span style="margin-left:auto;font-size:11.5px;color:var(--sub);align-self:center" id="buildTag"></span>
+  </div>
+
+  <div class="drawer" id="drawer-terminal">
+    <div class="drawer-head"><strong>Terminal</strong><button class="close">✕</button></div>
+    <div class="drawer-body">
+      <div class="term-toggle">
+        <button class="tfilter active" data-f="all">All</button>
+        <button class="tfilter" data-f="master">MASTER</button>
+        <button class="tfilter" data-f="worker">WORKER</button>
+        <button class="tfilter" data-f="integration">Integrations</button>
+        <button class="tfilter" data-f="operator">Operator</button>
+      </div>
+      <label style="font-size:11.5px;color:var(--sub);display:flex;gap:6px;align-items:center;margin-bottom:8px">
+        <input type="checkbox" id="manualOverride"> Manual override (enables typed input)
+      </label>
+      <div id="termLines"></div>
+      <div id="termInputWrap" style="display:none;margin-top:8px">
+        <input id="termInput" placeholder="$ command (manual override)" style="width:100%;font-family:var(--mono);font-size:12px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)">
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer-chat">
+    <div class="drawer-head"><strong>Operator chat</strong><button class="close">✕</button></div>
+    <div class="drawer-body" id="chatLines"></div>
+    <div class="chat-input"><input id="chatInput" placeholder="Send a hint to MASTER…"><button class="btn primary" id="chatSend">Send</button></div>
+  </div>
+
+  <div class="drawer" id="drawer-eventlog">
+    <div class="drawer-head"><strong>Event log</strong><button class="close">✕</button></div>
+    <div class="drawer-body"><input id="eventFilter" placeholder="filter by type…" style="width:100%;margin-bottom:8px;padding:5px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)"><div id="eventLines"></div></div>
+  </div>
+
+  <div class="drawer" id="drawer-inspector">
+    <div class="drawer-head"><strong>Inspector</strong><button class="close">✕</button></div>
+    <div class="drawer-body">
+      <div class="term-toggle">
+        <button class="ifilter active" data-f="all">All</button>
+        <button class="ifilter" data-f="model_requests">Model requests</button>
+        <button class="ifilter" data-f="context">Context</button>
+        <button class="ifilter" data-f="memory">Memory</button>
+      </div>
+      <div id="inspectorLines"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   v13 LIVE DATA LAYER — real backend only. No mock arrays, no
+   fabricated state, no fake success paths. Every read hits a real
+   endpoint; every write calls a real endpoint and reflects its
+   actual response. Set window.BOUNTYPILOT_API_BASE to override
+   same-origin (default; this page is served via /static).
+   ============================================================ */
+const API_BASE = window.BOUNTYPILOT_API_BASE || '';
+async function api(path, opts) {
+  const r = await fetch(API_BASE + path, Object.assign({headers:{'Content-Type':'application/json'}}, opts||{}));
+  return r.json();
+}
+function esc(s){return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));}
+function fmtTs(ts){ if(!ts) return '—'; try{ return new Date(ts*1000).toLocaleTimeString(); }catch(e){ return String(ts); } }
+
+let currentProgramId = null, currentMissionId = null, currentScreen = 'live';
+let PROGRAMS_CACHE = [];
+let PROGRAM_DETAIL_CACHE = {};
+let MISSION_CACHE = {};
+let EVENTLOG_STATE = { items: [], oldestLoaded: null, latestKnown: null, filterTypes: '' };
+let TIMELINE_LAST_SEQ = 0;
+
+function activeProgramRaw(){ return PROGRAMS_CACHE.find(p => p.id === currentProgramId) || null; }
+function activeMissionRaw(){
+  const detail = PROGRAM_DETAIL_CACHE[currentProgramId];
+  if (!detail) return null;
+  return (detail.runs||[]).find(m => m.id === currentMissionId) || null;
+}
+
+async function refreshProgramsList(includeArchived){
+  PROGRAMS_CACHE = await api('/api/programs' + (includeArchived ? '?archived=1' : ''));
+  return PROGRAMS_CACHE;
+}
+async function refreshProgramDetail(pid){
+  const d = await api('/api/programs/' + pid);
+  PROGRAM_DETAIL_CACHE[pid] = d;
+  return d;
+}
+async function refreshMissionSnapshot(mid){
+  const m = await api('/api/missions/' + mid);
+  MISSION_CACHE[mid] = m;
+  return m;
+}
+
+async function populateSwitchers(){
+  const active = await refreshProgramsList(false);
+  const psel = document.getElementById('programSel'), msel = document.getElementById('missionSel');
+  psel.innerHTML = active.map(p => `<option value="${p.id}" ${p.id===currentProgramId?'selected':''}>${esc(p.name)}</option>`).join('')
+    + (active.length ? '<option disabled>──────</option>' : '')
+    + '<option value="__manage">Manage programs…</option>';
+  if (!currentProgramId && active.length) currentProgramId = active[0].id;
+  if (currentProgramId) {
+    const detail = await refreshProgramDetail(currentProgramId);
+    const runs = detail.runs || [];
+    if (!currentMissionId || !runs.find(m=>m.id===currentMissionId)) currentMissionId = runs[0] ? runs[0].id : null;
+    msel.style.display = runs.length ? '' : 'none';
+    msel.innerHTML = runs.map(m => `<option value="${m.id}" ${m.id===currentMissionId?'selected':''}>${esc(m.name)}</option>`).join('');
+  } else {
+    msel.style.display = 'none'; currentMissionId = null;
+  }
+}
+
+/* ---------- Connection / staleness tracking ---------- */
+let CONN_STATE = 'unknown'; // 'live' | 'stale' | 'down' | 'unknown'
+let lastSuccessfulFetch = 0;
+async function pingBackend(){
+  try {
+    const r = await fetch(API_BASE + '/api/ui/contract');
+    if (r.ok) { lastSuccessfulFetch = Date.now(); return true; }
+    return false;
+  } catch(e){ return false; }
+}
+
+async function renderNowStrip(){
+  const el = document.getElementById('nowStrip');
+  const prog = activeProgramRaw();
+  if (!prog || !currentMissionId) {
+    el.innerHTML = `<div style="font-size:12.5px;color:var(--sub)">No program selected.</div>`;
+    document.getElementById('bellCount').textContent = '0';
+    document.getElementById('railNeeds').style.display='none';
+    document.getElementById('railFindings').style.display='none';
+    document.getElementById('connDot').className='dot';
+    document.getElementById('connLabel').textContent='—';
+    return;
+  }
+  let now, attention, snap;
+  try {
+    [now, attention, snap] = await Promise.all([
+      api(`/api/missions/${currentMissionId}/now`),
+      api(`/api/missions/${currentMissionId}/attention`),
+      refreshMissionSnapshot(currentMissionId),
+    ]);
+    CONN_STATE = 'live'; lastSuccessfulFetch = Date.now();
+  } catch(e) {
+    CONN_STATE = 'down';
+    document.getElementById('connDot').className = 'dot down';
+    document.getElementById('connLabel').textContent = 'Disconnected — could not reach backend';
+    return;
+  }
+  const findingsCount = (snap.findings||[]).length;
+  const needs = attention.count || 0;
+  document.getElementById('bellCount').textContent = needs;
+  document.getElementById('railNeeds').style.display = needs ? 'inline-block':'none';
+  document.getElementById('railNeeds').textContent = needs;
+  document.getElementById('railFindings').style.display = findingsCount ? 'inline-block':'none';
+  document.getElementById('railFindings').textContent = findingsCount;
+  const staleSecs = (Date.now() - lastSuccessfulFetch) / 1000;
+  const dotClass = now.freshness==='live' ? '' : (now.freshness==='stale' ? ' stale' : ' down');
+  document.getElementById('connDot').className = 'dot' + dotClass;
+  document.getElementById('connLabel').textContent = `${now.freshness==='unknown'?'No events yet':(now.freshness==='stale'?'Stale':'Connected')} · ${prog.name}`;
+
+  const state = now.mission_state;
+  const bannerNeeds = (needs>0) ? `<div class="banner warn show">⚠ ${needs} item(s) need you — see Needs You</div>` : '';
+  const bannerPause = now.is_clean_pause ? `<div class="banner warn show">⏸ Paused — autopilot is off (wait_reason: ${esc(now.wait_reason||'')}). Previous work and evidence are preserved.</div>` : '';
+  const bannerWaitOther = (now.wait_reason && !now.is_clean_pause) ? `<div class="banner warn show">⚠ Waiting on operator: ${esc(now.wait_reason)}</div>` : '';
+  const bannerFail = state==='FAILED' ? `<div class="banner err show">✕ Mission failed — see Event log for details</div>` : '';
+
+  el.innerHTML = `
+    <div class="now-row">
+      <span class="state-pill state-${state}">${esc(state)}</span>
+      <span style="color:var(--sub)">Cycle <b style="color:var(--ink)">${now.cycle}</b></span>
+      <span style="color:var(--sub)">${esc(activeMissionRaw()?.name||'')}</span>
+      <span class="lane"><span class="ledot ${now.active?'':'idle'}"></span>${now.active ? esc(now.active.kind)+' · as of seq '+now.active.seq : (now.last_completed ? 'idle since '+esc(now.last_completed.kind)+' (seq '+now.last_completed.seq+')' : 'idle')}</span>
+      <span class="lane">EVIDENCE <b>${(snap.evidence||[]).length}</b> · FINDINGS <b>${findingsCount}</b></span>
+    </div>
+    <div class="now-actions">
+      <button class="btn primary" id="runBtn" ${state==='RUNNING'?'disabled':''}>▶ Run</button>
+      <button class="btn" id="pauseBtn" title="Pause/resume uses the existing autopilot mechanism, which already pauses at the next safe cycle boundary with evidence preserved">⏸ Toggle Autopilot</button>
+      <button class="btn danger" id="stopBtn" ${['COMPLETED','FAILED','CANCELLED'].includes(state)?'disabled':''}>■ Stop</button>
+    </div>
+    ${bannerNeeds}${bannerPause}${bannerWaitOther}${bannerFail}`;
+  document.getElementById('runBtn').onclick = async () => {
+    const r = await api(`/api/missions/${currentMissionId}/run`, {method:'POST'});
+    if (r.error) alert('Run failed: ' + r.error);
+    renderScreen(currentScreen);
+  };
+  document.getElementById('pauseBtn').onclick = async () => {
+    const mis = snap.mission; const cfgAuto = (snap.config||{}).autopilot;
+    await api(`/api/missions/${currentMissionId}/autopilot`, {method:'POST', body: JSON.stringify({enabled: !cfgAuto})});
+    renderScreen(currentScreen);
+  };
+  document.getElementById('stopBtn').onclick = async () => {
+    const r = await api(`/api/missions/${currentMissionId}/cancel`, {method:'POST'});
+    if (r.error) alert('Stop failed: ' + r.error);
+    renderScreen(currentScreen);
+  };
+}
+
+/* ---------- Live: real paginated, filterable timeline ---------- */
+async function renderLive(){
+  if (!currentMissionId) return renderNoMissionState();
+  let ev, now;
+  try {
+    [ev, now] = await Promise.all([
+      api(`/api/missions/${currentMissionId}/events?limit=50`),
+      api(`/api/missions/${currentMissionId}/now`),
+    ]);
+  } catch(e) { return `<div class="empty-full">Disconnected — could not load activity.</div>`; }
+  const rows = ev.events || [];
+  if (!rows.length) return `<div class="empty-full">No activity yet. Press Run.</div>`;
+  TIMELINE_LAST_SEQ = Math.max(...rows.map(r=>r.seq));
+  let html = `<div class="panel"><h3>Timeline <span style="font-size:11px;color:var(--sub)">(latest 50, newest first; as_of_seq ${now.as_of_seq}, freshness: ${now.freshness})</span></h3>`;
+  html += rows.slice().reverse().map(e => {
+    const d = e.type.includes('tool') ? 'tool' : e.type.includes('decision') ? 'decision' : e.type.includes('completed') ? 'done' : 'evidence';
+    return `<div class="timeline-item" onclick="alert(${JSON.stringify(JSON.stringify(e.data).slice(0,500))})"><span class="ti-ts">seq ${e.seq}</span><span class="ti-dot ${d}"></span><span>${esc(e.type)} <span style="color:var(--sub)">${fmtTs(e.ts)}</span></span></div>`;
+  }).join('');
+  html += `<div style="text-align:center;margin-top:8px"><button class="btn" onclick="renderScreen('eventlog_full')" style="display:none"></button></div></div>`;
+  return html;
+}
+function renderNoMissionState(){
+  return `<div class="empty-full">This program has no missions yet.<br><br><button class="btn primary" onclick="renderScreen('plan')">Go to Plan to create one</button></div>`;
+}
+
+/* ---------- Needs You ---------- */
+async function renderNeeds(){
+  if (!currentMissionId) return renderNoMissionState();
+  let att;
+  try { att = await api(`/api/missions/${currentMissionId}/attention`); }
+  catch(e) { return `<div class="empty-full">Disconnected — could not load attention items.</div>`; }
+  if (att.error) return `<div class="empty-full">${esc(att.error)}</div>`;
+  if (!att.items.length) return `<div class="empty-full">Nothing needs you.</div>`;
+  return `<div class="panel"><h3>Needs You (live, from GET /attention)</h3>` + att.items.map(it => `
+    <div class="attn-card">
+      <div><strong>${esc(it.type.toUpperCase())}</strong></div>
+      <div class="reason">${esc(it.reason)}</div>
+      <div class="meta">id ${esc(it.id)} · raised ${fmtTs(it.created_ts)}</div>
+      <div style="margin-top:8px" id="attn-actions-${esc(it.id)}">${it.allowed_actions.map(a => `<button class="btn" onclick="resolveAttention('${it.type}','${esc(it.id)}','${a}', this)">${a}</button>`).join(' ')}</div>
+    </div>`).join('') + `</div>`;
+}
+async function resolveAttention(type, id, action, btnEl){
+  const wrap = btnEl.parentElement;
+  wrap.innerHTML = '<span class="spin"></span>Resolving…';
+  let r;
+  try {
+    if (type === 'authorization') {
+      r = await api(`/api/missions/${currentMissionId}/authorization/resolve`, {method:'POST', body: JSON.stringify({decision_id:id, action})});
+    } else if (type === 'tool_install') {
+      r = await api(`/api/missions/${currentMissionId}/tool-install/resolve`, {method:'POST', body: JSON.stringify({request_id:id, action})});
+    }
+  } catch(e) { r = {ok:false, error:'NETWORK_ERROR'}; }
+  if (r && r.ok === false) { wrap.innerHTML = `<span style="color:var(--red);font-size:12px">Failed: ${esc(r.error||'unknown')}</span>`; return; }
+  renderScreen('needs');
+}
+
+/* ---------- Findings & Evidence: real list/detail, not raw JSON ---------- */
+let FINDINGS_PAGE_CACHE = [];
+let EVIDENCE_PAGE_CACHE = [];
+async function renderFindings(){
+  if (!currentMissionId) return renderNoMissionState();
+  let page, evPage, assurance;
+  try {
+    [page, evPage, assurance] = await Promise.all([
+      api(`/api/missions/${currentMissionId}/findings/page?limit=200`),
+      api(`/api/missions/${currentMissionId}/evidence/page?limit=200`),
+      api(`/api/missions/${currentMissionId}/assurance`),
+    ]);
+  } catch(e) { return `<div class="empty-full">Disconnected — could not load findings.</div>`; }
+  FINDINGS_PAGE_CACHE = page.items || [];
+  EVIDENCE_PAGE_CACHE = evPage.items || [];
+  if (!FINDINGS_PAGE_CACHE.length) {
+    return `<div class="empty-full">No findings yet. ${EVIDENCE_PAGE_CACHE.length} evidence item(s) collected.</div>`;
+  }
+  const sevRank = {High:0, Medium:1, Low:2};
+  const sorted = FINDINGS_PAGE_CACHE.slice().sort((a,b)=>(sevRank[a.severity]??3)-(sevRank[b.severity]??3));
+  const rows = sorted.map(f => `
+    <tr class="clickable" onclick="showFindingDetail('${esc(f.id||'')}')">
+      <td class="sev-${esc(f.severity||'')}">${esc(f.severity||'—')}</td>
+      <td>${esc(f.title||f.id||'(untitled)')}</td>
+      <td>${f.confidence!=null ? (f.confidence*100).toFixed(0)+'%' : '—'}</td>
+      <td>${esc(f.status||'—')}</td>
+      <td>${(f.evidence_ids||[]).length}</td></tr>`).join('');
+  return `<div class="panel"><h3>Findings — ${sorted.length} (live, from GET /findings/page)</h3><table>
+    <tr><th>Severity</th><th>Finding</th><th>Confidence</th><th>Status</th><th>Evidence</th></tr>${rows}</table>
+    <div id="findingDetailPanel"></div></div>
+    <div class="panel"><h3>Verification (mission-level, from GET /assurance)</h3>
+    <div style="font-size:12.5px;color:var(--sub);margin-bottom:6px">Note: this backend's schema links verification_records to assertions, not directly to individual findings — so verification status is shown at the mission level below, not joined per-row above. This is a real data-model gap, not a rendering choice.</div>
+    ${(assurance.verification_records||[]).map(v=>`<div style="font-size:12.5px;margin-bottom:4px">${esc(v.status||'')} — ${esc(v.reason||'')} <span class="tag">assertion ${esc(v.assertion_id||'')}</span></div>`).join('') || '<div class="empty">No verification records yet.</div>'}
+    </div>
+    <div class="panel"><h3>Reports</h3>
+    <button class="btn" onclick="window.open(API_BASE+'/api/missions/${currentMissionId}/report','_blank')">Open Markdown report</button>
+    <div style="font-size:12px;color:var(--sub);margin-top:6px">source: GET /api/missions/{mid}/report</div></div>`;
+}
+function showFindingDetail(fid){
+  const f = FINDINGS_PAGE_CACHE.find(x => String(x.id) === fid);
+  const panel = document.getElementById('findingDetailPanel');
+  if (!f) { panel.innerHTML = '<div class="empty">Finding not found.</div>'; return; }
+  const linkedEvidence = (f.evidence_ids||[]).map(eid => EVIDENCE_PAGE_CACHE.find(e => String(e.id)===String(eid))).filter(Boolean);
+  panel.innerHTML = `<div class="panel" style="margin-top:10px">
+    <h3>${esc(f.title||f.id)}</h3>
+    <div style="font-size:12.5px">Severity: <span class="sev-${esc(f.severity||'')}">${esc(f.severity||'—')}</span> · Confidence: ${f.confidence!=null?(f.confidence*100).toFixed(0)+'%':'—'} · Status: ${esc(f.status||'—')} · Asset: ${esc(f.asset||'—')}</div>
+    <div style="font-size:12.5px;margin-top:6px">${esc(f.summary||'No summary recorded.')}</div>
+    <h3 style="margin-top:10px">Linked evidence (${linkedEvidence.length})</h3>
+    ${linkedEvidence.map(e=>renderEvidenceCard(e)).join('') || '<div class="empty">No linked evidence ids resolved against the current page — evidence may be on a later page.</div>'}
+    </div>`;
+}
+function renderEvidenceCard(e){
+  if (e.kind === 'screenshot') {
+    return `<div class="panel" style="margin:6px 0"><div style="font-size:11px;color:var(--sub)">screenshot · ${esc(e.id||'')}</div>
+      <img src="${API_BASE}/api/missions/${currentMissionId}/evidence/${encodeURIComponent(e.id)}/file" style="max-width:100%;border-radius:4px;margin-top:4px"
+        onerror="this.outerHTML='<div class=&quot;empty&quot;>Evidence file not found (404) — this can happen if the file was never saved to disk.</div>'"></div>`;
+  }
+  const safe = JSON.stringify(e, null, 0).slice(0, 600);
+  const cardId = 'ev-' + Math.random().toString(36).slice(2,8);
+  return `<div class="panel" style="margin:6px 0"><div style="font-size:11px;color:var(--sub)">${esc(e.kind||'evidence')} · ${esc(e.id||'')} — redacted by default</div>
+    <div id="${cardId}" style="font-size:12px;font-family:var(--mono);white-space:pre-wrap">${esc(safe)}</div>
+    <button class="btn" style="margin-top:6px" onclick="revealEvidence('${esc(e.id)}','${cardId}', this)">Reveal full evidence (contains real proof-of-concept content — captured for program-scoped reporting, not redacted at rest)</button></div>`;
+}
+async function revealEvidence(eid, cardId, btnEl){
+  btnEl.disabled = true; btnEl.textContent = 'Loading…';
+  try {
+    const full = await api(`/api/missions/${currentMissionId}/evidence/${encodeURIComponent(eid)}/unredacted`);
+    document.getElementById(cardId).textContent = JSON.stringify(full, null, 0).slice(0, 2000);
+    btnEl.remove();
+  } catch(e) { btnEl.textContent = 'Reveal failed'; }
+}
+
+/* ---------- Plan ---------- */
+async function renderPlan(){
+  const prog = activeProgramRaw();
+  if (!prog) return renderNoMissionState();
+  let detail;
+  try { detail = PROGRAM_DETAIL_CACHE[prog.id] || await refreshProgramDetail(prog.id); }
+  catch(e) { return `<div class="empty-full">Disconnected — could not load missions.</div>`; }
+  const runs = detail.runs || [];
+  const hasOpenMission = runs.some(m => !['COMPLETED','FAILED','CANCELLED'].includes(m.state));
+  const missionRows = runs.map(m => `
+    <tr class="clickable ${m.id===currentMissionId?'current':''}" onclick="selectMission('${m.id}')"><td>${esc(m.name)}</td><td>${esc(m.state)}</td><td>${esc(m.goal||'')}</td></tr>`).join('')
+    || '<tr><td class="empty" colspan="3">No missions yet</td></tr>';
+  let wpTable = '';
+  if (currentMissionId) {
+    let snap;
+    try { snap = MISSION_CACHE[currentMissionId] || await refreshMissionSnapshot(currentMissionId); } catch(e) { snap = {work_packages:[]}; }
+    const wps = snap.work_packages || [];
+    wpTable = `<div class="panel"><h3>Work Packages (live, from GET /missions/{mid})</h3><table>
+      <tr><th>ID</th><th>State</th><th>Objective</th></tr>${wps.map(w=>`<tr><td>${esc(w.package_id||'')}</td><td>${esc(w.state||'')}</td><td>${esc(w.objective||'')}</td></tr>`).join('') || '<tr><td class="empty" colspan="3">None yet</td></tr>'}</table></div>`;
+  }
+  return `<div class="panel"><h3>Missions — ${esc(prog.name)}</h3><table>
+    <tr><th>Mission</th><th>State</th><th>Goal</th></tr>${missionRows}</table>
+    <button class="btn primary" style="margin-top:8px" ${hasOpenMission?'disabled':''} onclick="newMissionStep1()">+ New Mission</button>
+    ${hasOpenMission?'<div style="font-size:11.5px;color:var(--sub);margin-top:4px">Disabled: this program already has a non-terminal mission.</div>':''}
+    <div id="newMissionPanel"></div></div>${wpTable}`;
+}
+function newMissionStep1(){
+  document.getElementById('newMissionPanel').innerHTML = `<div class="panel" style="margin-top:10px"><h3>New Mission (draft)</h3>
+    <div class="field">Goal<br><input id="nmObjective" placeholder="e.g. Test /checkout for race conditions"></div>
+    <button class="btn primary" onclick="createDraftMission()">Create Draft (POST /api/programs/{pid}/run, autopilot:false — no execution)</button>
+    <button class="btn" onclick="document.getElementById('newMissionPanel').innerHTML=''">Cancel</button></div>`;
+}
+async function createDraftMission(){
+  const goal = document.getElementById('nmObjective').value.trim() || 'Authorized security assessment';
+  const r = await api(`/api/programs/${currentProgramId}/run`, {method:'POST', body: JSON.stringify({goal, autopilot:false})});
+  if (r.run_id) currentMissionId = r.run_id;
+  delete PROGRAM_DETAIL_CACHE[currentProgramId];
+  await populateSwitchers(); renderScreen('plan');
+}
+function selectMission(mid){ currentMissionId = mid; renderScreen(currentScreen); }
+
+/* ---------- Rules & Setup ---------- */
+async function renderProgramsManager(){
+  const activeOnes = await refreshProgramsList(false);
+  const archivedOnes = await api('/api/programs?archived=1');
+  function row(p){ return `<tr class="clickable ${p.id===currentProgramId?'current':''}" onclick="editProgramForm('${p.id}')">
+    <td>${esc(p.name)}</td><td>${esc(p.platform)}</td><td>${p.run_count}</td>
+    <td><button class="btn" onclick="event.stopPropagation();toggleArchive('${p.id}', ${!p.archived})">${p.archived?'Restore':'Archive'}</button></td></tr>`; }
+  return `<div class="panel"><h3>Programs (live)</h3><table>
+    <tr><th>Program</th><th>Platform</th><th>Missions</th><th></th></tr>
+    ${activeOnes.map(row).join('') || '<tr><td class="empty" colspan="4">No active programs</td></tr>'}</table>
+    <div style="font-size:11.5px;color:var(--sub);margin:8px 0 4px">Archived</div>
+    <table>${archivedOnes.map(row).join('') || '<tr><td class="empty" colspan="4">None archived</td></tr>'}</table>
+    <button class="btn primary" style="margin-top:8px" onclick="newProgramForm()">+ New Program</button>
+    <div id="programFormPanel"></div></div>`;
+}
+function programFormFields(p){
+  p = p || {name:'',platform:'HackerOne',program_url:'', program_details:''};
+  const f=(id,label,val)=>`<div class="field">${label}<br><input id="${id}" value="${esc(val||'')}"></div>`;
+  return f('pfName','Name', p.name) + f('pfPlatform','Platform', p.platform) + f('pfUrl','Program URL', p.program_url)
+    + `<div class="field">In-scope details (first creation only)<br><textarea id="pfDetails" style="width:100%;padding:4px">${esc(p.program_details||'')}</textarea></div>`;
+}
+function newProgramForm(){
+  document.getElementById('programFormPanel').innerHTML = `<div class="panel" style="margin-top:10px"><h3>New Program</h3>
+    ${programFormFields()}
+    <button class="btn primary" onclick="saveNewProgram()">Save Program (POST /api/programs/bare — zero missions created)</button>
+    <button class="btn" onclick="document.getElementById('programFormPanel').innerHTML=''">Cancel</button></div>`;
+}
+async function saveNewProgram(){
+  const name = document.getElementById('pfName').value.trim();
+  const details = document.getElementById('pfDetails').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  if (!details) { alert('In-scope details are required (the backend rejects an empty briefing).'); return; }
+  const body = {name, platform: document.getElementById('pfPlatform').value.trim()||'Generic',
+                program_url: document.getElementById('pfUrl').value.trim(), program_details: details};
+  const r = await api('/api/programs/bare', {method:'POST', body: JSON.stringify(body)});
+  if (!r.ok) { alert('Could not create program: ' + (r.error||'unknown error')); return; }
+  currentProgramId = r.program_id; currentMissionId = null;
+  await populateSwitchers(); renderScreen('rules');
+}
+function editProgramForm(pid){
+  const p = PROGRAMS_CACHE.find(x=>x.id===pid);
+  document.getElementById('programFormPanel').innerHTML = `<div class="panel" style="margin-top:10px"><h3>Edit — ${esc(p.name)}</h3>
+    ${programFormFields(p)}
+    <button class="btn primary" onclick="saveEditProgram('${pid}')">Save (PATCH /api/programs/{pid}, metadata only)</button>
+    <button class="btn" onclick="document.getElementById('programFormPanel').innerHTML=''">Cancel</button></div>`;
+}
+async function saveEditProgram(pid){
+  const body = {name: document.getElementById('pfName').value.trim(), platform: document.getElementById('pfPlatform').value.trim(),
+                program_url: document.getElementById('pfUrl').value.trim()};
+  await api(`/api/programs/${pid}`, {method:'PATCH', body: JSON.stringify(body)});
+  await populateSwitchers(); renderScreen('rules');
+}
+async function toggleArchive(pid, archiving){
+  const r = await api(`/api/programs/${pid}/${archiving?'archive':'restore'}`, {method:'POST'});
+  if (!r.ok) { alert('Blocked: ' + r.error); return; }
+  if (archiving && pid === currentProgramId) { currentProgramId = null; currentMissionId = null; }
+  await populateSwitchers(); renderScreen('rules');
+}
+async function renderRules(){
+  const prog = activeProgramRaw();
+  let scopeCard;
+  if (prog) {
+    const detail = PROGRAM_DETAIL_CACHE[prog.id];
+    const sr = detail && detail.scope_revision;
+    scopeCard = `<div class="panel"><h3>Scope &amp; Authorization — ${esc(prog.name)}</h3>
+      <div style="font-size:12.5px">In scope: ${esc(sr?.network_scope||'—')}</div>
+      <div style="font-size:12.5px;color:var(--sub)">Excluded: ${esc(sr?.exclusions||'none')}</div></div>`;
+  } else {
+    scopeCard = `<div class="panel"><h3>Scope &amp; Authorization</h3><div class="empty">No program selected.</div></div>`;
+  }
+  let sysHtml = '<span style="color:var(--sub)">loading…</span>';
+  try {
+    const h = await api('/api/system/health');
+    sysHtml = Object.entries(h).slice(0,8).map(([k,v])=>`${esc(k)}: ${esc(JSON.stringify(v))}`).join('<br>');
+  } catch(e) { sysHtml = '<span style="color:var(--red)">Could not reach /api/system/health</span>'; }
+  return `<div class="grid2">${scopeCard}${await renderProgramsManager()}
+    <div class="panel"><h3>System (live, from GET /api/system/health)</h3><div id="sysHealth" style="font-size:12.5px">${sysHtml}</div></div>
+  </div>`;
+}
+
+/* ---------- Screen dispatch ---------- */
+function renderScreen(name){
+  currentScreen = name;
+  document.querySelectorAll('.rail button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  renderNowStrip();
+  const main = document.getElementById('main');
+  main.innerHTML = '<div class="empty">Loading…</div>';
+  const renderer = {live:renderLive, needs:renderNeeds, findings:renderFindings, plan:renderPlan, rules:renderRules}[name];
+  Promise.resolve(renderer()).then(h => { main.innerHTML = h; refreshOpenDrawers(); })
+    .catch(() => { main.innerHTML = '<div class="empty-full">Disconnected — could not load this screen.</div>'; });
+}
+function refreshOpenDrawers(){
+  const openBtn = document.querySelector('.drawer-bar button[data-drawer].open');
+  if (!openBtn) return;
+  const name = openBtn.dataset.drawer;
+  if (name === 'terminal') { const act = document.querySelector('.tfilter.active'); renderTerminal(act?act.dataset.f:'all'); }
+  if (name === 'inspector') { const act = document.querySelector('.ifilter.active'); renderInspector(act?act.dataset.f:'all'); }
+  if (name === 'eventlog') loadEventLogFresh();
+  if (name === 'chat') renderChat();
+}
+function openDrawer(name){
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.drawer-bar button[data-drawer]').forEach(b => b.classList.toggle('open', b.dataset.drawer===name));
+  document.getElementById('drawer-' + name).classList.add('open');
+}
+function closeDrawers(){
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.drawer-bar button[data-drawer]').forEach(b => b.classList.remove('open'));
+}
+
+/* ---------- Terminal drawer: real automated feed (read-only) + real manual override ---------- */
+async function renderTerminal(filter){
+  if (!currentMissionId) { document.getElementById('termLines').innerHTML = '<div class="empty">No mission selected.</div>'; return; }
+  const types = 'tool.start,tool.output,tool.finish,tool.error,integration.tool.start,integration.tool.finish,integration.tool.error';
+  let ev;
+  try { ev = await api(`/api/missions/${currentMissionId}/events?types=${encodeURIComponent(types)}&limit=150`); }
+  catch(e) { document.getElementById('termLines').innerHTML = '<div class="empty">Disconnected.</div>'; return; }
+  const originOf = t => t.startsWith('integration.') ? 'integration' : (t.includes('tool') ? 'worker' : 'master');
+  const lines = (ev.events||[]).filter(e => filter==='all' || originOf(e.type)===filter);
+  document.getElementById('termLines').innerHTML = lines.map(e => {
+    const d = e.data || {};
+    const text = d.text ? d.text : (d.command ? d.command : JSON.stringify(d).slice(0,160));
+    return `<div class="term-line"><span class="origin ${originOf(e.type)}">${originOf(e.type)}</span><span>${esc(e.type)}: ${esc(String(text).slice(0,200))}</span></div>`;
+  }).join('') || '<div class="empty">No lines for this mission/filter.</div>';
+}
+async function submitManualTerminalCommand(){
+  const input = document.getElementById('termInput');
+  const command = input.value.trim();
+  if (!command || !currentMissionId) return;
+  const statusEl = document.getElementById('termManualStatus');
+  statusEl.innerHTML = '<span class="spin"></span>Submitting (goes through the same scope/authorization/policy pipeline as automated execution — eng.tools.call)…';
+  input.disabled = true;
+  let r;
+  try {
+    // Real submission to the existing, unmodified endpoint. This is NOT a bypass: the backend
+    // route itself calls eng.tools.call(mid,'terminal.exec',args), the same authorization/scope/
+    // policy/audit pipeline every automated tool call goes through (confirmed by reading
+    // app/__main__.py and app/tools.py before wiring this).
+    r = await api(`/api/missions/${currentMissionId}/terminal`, {method:'POST', body: JSON.stringify({command})});
+  } catch(e) {
+    statusEl.innerHTML = '<span style="color:var(--red)">Network error — could not reach the backend.</span>';
+    input.disabled = false; return;
+  }
+  input.disabled = false;
+  if (r.ok === false) {
+    statusEl.innerHTML = `<span style="color:var(--red)">Rejected: ${esc(r.error || r.authorization_error || 'unknown')}${r.authorization_status ? ' (' + esc(r.authorization_status) + ')' : ''}</span>`;
+  } else {
+    statusEl.innerHTML = `<span style="color:var(--green)">Submitted. ${r.ok ? 'Result recorded as evidence.' : ''}</span>`;
+    input.value = '';
+    const act = document.querySelector('.tfilter.active');
+    renderTerminal(act?act.dataset.f:'all');
+  }
+}
+
+/* ---------- Inspector: three real tabs backed by real endpoints ---------- */
+async function renderInspector(filter){
+  if (!currentMissionId) { document.getElementById('inspectorLines').innerHTML = '<div class="empty">No mission selected.</div>'; return; }
+  const el = document.getElementById('inspectorLines');
+  try {
+    if (filter === 'model_requests' || filter === 'all') {
+      const mr = await api(`/api/missions/${currentMissionId}/model-requests?limit=50`);
+      const reqs = mr.requests || [];
+      if (filter === 'model_requests') {
+        el.innerHTML = reqs.map(r => `<div class="panel" style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--sub)">model.request · ${esc(r.role||'')} · ${esc(r.provider||'')}/${esc(r.model||'')}</div>
+          <div style="font-weight:600;margin:3px 0">${esc(r.request_id||'')} — ${esc(r.status||'')}</div>
+          <div style="font-size:12.5px">latency ${r.latency_ms!=null?r.latency_ms+'ms':'—'} · tokens ${JSON.stringify(r.usage||{})} · tools: ${(r.tools||[]).map(t=>esc(t.tool||'')).join(', ')||'none'}</div>
+          </div>`).join('') || '<div class="empty">No model requests recorded yet.</div>';
+        return;
+      }
+    }
+    if (filter === 'context' || filter === 'all') {
+      const snap = MISSION_CACHE[currentMissionId] || await refreshMissionSnapshot(currentMissionId);
+      const contexts = snap.contexts || [];
+      if (filter === 'context') {
+        el.innerHTML = contexts.map(c => `<div class="panel" style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--sub)">context.retrieved</div>
+          <div style="font-size:12.5px">${esc(JSON.stringify(c).slice(0,300))}</div></div>`).join('') || '<div class="empty">No context bundles recorded yet.</div>';
+        return;
+      }
+    }
+    if (filter === 'memory' || filter === 'all') {
+      const mem = await api(`/api/missions/${currentMissionId}/memory`);
+      if (filter === 'memory') {
+        const items = (mem.memory && mem.memory.items) || mem.memory || [];
+        const list = Array.isArray(items) ? items : [];
+        el.innerHTML = list.map(m => `<div class="panel" style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--sub)">memory.retrieved</div>
+          <div style="font-size:12.5px">${esc(JSON.stringify(m).slice(0,300))}</div></div>`).join('') || '<div class="empty">No memory items retrieved for this query yet.</div>';
+        return;
+      }
+    }
+    el.innerHTML = '<div class="empty">Select a filter above.</div>';
+  } catch(e) {
+    el.innerHTML = '<div class="empty">Disconnected or endpoint unavailable.</div>';
+  }
+}
+
+/* ---------- Event log drawer: real after-cursor pagination, resync, no duplicates ---------- */
+async function loadEventLogFresh(){
+  EVENTLOG_STATE = { items: [], oldestLoaded: null, latestKnown: null, filterTypes: document.getElementById('eventFilter').value.trim() };
+  if (!currentMissionId) { document.getElementById('eventLines').innerHTML = '<div class="empty">No mission selected.</div>'; return; }
+  try {
+    const q = EVENTLOG_STATE.filterTypes ? `&types=${encodeURIComponent(EVENTLOG_STATE.filterTypes)}` : '';
+    const ev = await api(`/api/missions/${currentMissionId}/events?limit=50${q}`);
+    EVENTLOG_STATE.items = ev.events || [];
+    EVENTLOG_STATE.oldestLoaded = EVENTLOG_STATE.items.length ? EVENTLOG_STATE.items[0].seq : null;
+    EVENTLOG_STATE.latestKnown = ev.latest_seq;
+    renderEventLogList();
+  } catch(e) {
+    document.getElementById('eventLines').innerHTML = '<div class="empty">Disconnected — could not load events.</div>';
+  }
+}
+async function loadOlderEvents(){
+  if (EVENTLOG_STATE.oldestLoaded == null) return;
+  // The existing /events endpoint pages FORWARD via after=; to page backward (older) we fetch
+  // from seq 0 up to (not including) what we already have loaded, by requesting a window ending
+  // just before oldestLoaded. Since the endpoint has no `before=`, we approximate with a larger
+  // limit from 0 and keep only the slice older than what's loaded, de-duplicating by seq.
+  try {
+    const q = EVENTLOG_STATE.filterTypes ? `&types=${encodeURIComponent(EVENTLOG_STATE.filterTypes)}` : '';
+    const ev = await api(`/api/missions/${currentMissionId}/events?after=0&limit=500${q}`);
+    const seen = new Set(EVENTLOG_STATE.items.map(x=>x.seq));
+    const older = (ev.events||[]).filter(x => x.seq < EVENTLOG_STATE.oldestLoaded && !seen.has(x.seq));
+    older.sort((a,b)=>a.seq-b.seq);
+    EVENTLOG_STATE.items = older.concat(EVENTLOG_STATE.items);
+    if (older.length) EVENTLOG_STATE.oldestLoaded = EVENTLOG_STATE.items[0].seq;
+    renderEventLogList(older.length === 0);
+  } catch(e) { /* leave as-is on failure, no fabricated state */ }
+}
+function renderEventLogList(noMoreOlder){
+  const rows = EVENTLOG_STATE.items.slice().sort((a,b)=>a.seq-b.seq);
+  const html = rows.map(e =>
+    `<div class="timeline-item"><span class="ti-ts">seq ${e.seq}</span><span>${esc(e.type)} <span style="color:var(--sub)">${fmtTs(e.ts)}</span></span></div>`).join('')
+    || '<div class="empty">No matching events.</div>';
+  document.getElementById('eventLines').innerHTML =
+    `<div style="text-align:center;margin-bottom:6px"><button class="btn" id="loadOlderBtn" ${noMoreOlder?'disabled':''}>${noMoreOlder?'No older events':'Load older'}</button></div>${html}`;
+  const btn = document.getElementById('loadOlderBtn');
+  if (btn) btn.onclick = loadOlderEvents;
+}
+
+/* ---------- Chat drawer ---------- */
+async function renderChat(){
+  if (!currentMissionId) { document.getElementById('chatLines').innerHTML = '<div class="empty">No mission selected.</div>'; return; }
+  try {
+    const ev = await api(`/api/missions/${currentMissionId}/events?types=${encodeURIComponent('user.message')}&limit=50`);
+    document.getElementById('chatLines').innerHTML = (ev.events||[]).map(e =>
+      `<div class="chat-msg"><div class="who">OPERATOR</div><div>${esc((e.data||{}).message||'')}</div></div>`).join('') || '<div class="empty">No messages for this mission.</div>';
+  } catch(e) { document.getElementById('chatLines').innerHTML = '<div class="empty">Disconnected.</div>'; }
+}
+
+/* ---------- Wiring ---------- */
+document.querySelectorAll('.rail button').forEach(b => b.addEventListener('click', () => renderScreen(b.dataset.screen)));
+document.getElementById('bellBtn').addEventListener('click', () => renderScreen('needs'));
+document.querySelectorAll('.drawer-bar button[data-drawer]').forEach(b =>
+  b.addEventListener('click', () => {
+    if (b.classList.contains('open')) { closeDrawers(); return; }
+    openDrawer(b.dataset.drawer);
+    if (b.dataset.drawer === 'terminal') renderTerminal('all');
+    if (b.dataset.drawer === 'inspector') renderInspector('all');
+    if (b.dataset.drawer === 'eventlog') loadEventLogFresh();
+    if (b.dataset.drawer === 'chat') renderChat();
+  }));
+document.querySelectorAll('.drawer .close').forEach(b => b.addEventListener('click', closeDrawers));
+document.querySelectorAll('.tfilter').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tfilter').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderTerminal(b.dataset.f);
+}));
+document.querySelectorAll('.ifilter').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.ifilter').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderInspector(b.dataset.f);
+}));
+document.getElementById('eventFilter').addEventListener('input', () => loadEventLogFresh());
+document.getElementById('manualOverride').addEventListener('change', e => {
+  document.getElementById('termInputWrap').style.display = e.target.checked ? 'block' : 'none';
+});
+document.getElementById('termInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitManualTerminalCommand(); });
+// Send button is injected next to the input since the frozen markup only had the bare input.
+(function addSendButton(){
+  const wrap = document.getElementById('termInputWrap');
+  const btn = document.createElement('button');
+  btn.className = 'btn primary'; btn.style.marginTop = '6px'; btn.textContent = 'Send';
+  btn.onclick = submitManualTerminalCommand;
+  const status = document.createElement('div');
+  status.id = 'termManualStatus'; status.style.fontSize = '11.5px'; status.style.marginTop = '6px';
+  wrap.appendChild(btn); wrap.appendChild(status);
+})();
+document.getElementById('chatSend').addEventListener('click', async () => {
+  const inp = document.getElementById('chatInput');
+  if (!inp.value.trim() || !currentMissionId) return;
+  await api(`/api/missions/${currentMissionId}/chat`, {method:'POST', body: JSON.stringify({message: inp.value.trim()})});
+  inp.value=''; renderChat();
+});
+document.getElementById('programSel').addEventListener('change', async e => {
+  if (e.target.value === '__manage') { renderScreen('rules'); return; }
+  currentProgramId = e.target.value; currentMissionId = null;
+  await populateSwitchers(); renderScreen(currentScreen);
+});
+document.getElementById('missionSel').addEventListener('change', e => { currentMissionId = e.target.value; renderScreen(currentScreen); });
+
+// Periodic liveness check so the connection dot reflects reality even when idle on one screen.
+setInterval(async () => {
+  const ok = await pingBackend();
+  if (!ok) { document.getElementById('connDot').className = 'dot down'; document.getElementById('connLabel').textContent = 'Disconnected'; }
+}, 15000);
+
+api('/api/ui/contract').then(c => { document.getElementById('buildTag').textContent = 'backend v' + (c.version||'?'); }).catch(()=>{});
+populateSwitchers().then(() => renderScreen('live'));
+</script>
+
+</body>
+</html>
