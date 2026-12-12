@@ -1,10 +1,9 @@
-# BountyPilot v13 Operations — Kali Runtime
+# BountyPilot 1.0.0 Operations — Kali Runtime
 
 ## Supported runtime
 
 BountyPilot is **Kali Linux only as a runtime/control-plane deployment**. This is unchanged
-by the v13 additions — no new runtime dependency was introduced; v13 is new routes and a new
-static page served by the same FastAPI process.
+by the 1.0.0 release — the new operator interface and API routes are served by the same FastAPI process.
 
 A Windows machine may be the VirtualBox host and may optionally run LM Studio for Qwen3-14B. That Windows machine is an external model host, not a BountyPilot runtime.
 
@@ -21,8 +20,8 @@ cp .env.example .env
 
 Default URL: `http://127.0.0.1:8787`
 
-- v12 frontend (unchanged): `http://127.0.0.1:8787/static/index.html` (also the default `/`)
-- v13 frontend (new, additive): `http://127.0.0.1:8787/static/v13.html`
+- Current operator interface: `http://127.0.0.1:8787/static/v13.html`
+- Legacy interface: `http://127.0.0.1:8787/static/index.html`
 
 ## Validate an install
 
@@ -35,12 +34,11 @@ release). Two tests in `tests/test_mcp_client.py` spawn real subprocesses and re
 `BOUNTYPILOT_TEST_MCP_TIMEOUT` environment variable (seconds, default `8`) for how long to
 wait for a healthy subprocess to respond — raise it if your environment is slow to schedule
 new Python processes. A genuinely broken subprocess is still reported promptly regardless of
-this value (see `docs/V13-API-CONTRACTS.md`).
+this value (see `docs/API-CONTRACTS.md`).
 
-## Upgrading an existing v12.0.2 install to v13
+## First-time installation
 
-No destructive migration. Back up your database file, deploy the updated `app/` and `web/`
-directories, and restart — the one new column (`programs.archived_at`) is added automatically
+For a fresh 1.0.0 installation, follow the Quick Start in `README.md`. Existing development databases are retained; the additive `programs.archived_at` column is created automatically.
 on first startup via the same additive `ALTER TABLE` pattern already used for
 `missions.program_id`. Full detail in `docs/V13-API-CONTRACTS.md`, Section 4.
 
