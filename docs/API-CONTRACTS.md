@@ -6,9 +6,9 @@ See `docs/CHANGELOG.md` for the full narrative of what was built and why.
 
 ## 1. New endpoints (API contracts)
 
-All endpoints below are additive. No existing previous route's request shape, response shape,
+All endpoints below are additive. No existing route's request shape, response shape,
 or side effects changed. Every route returns `{'error': 'MISSION_NOT_FOUND'}` or
-`{'error': 'PROGRAM_NOT_FOUND'}` for an unknown id, consistent with existing v12 routes.
+`{'error': 'PROGRAM_NOT_FOUND'}` for an unknown id, consistent with existing routes.
 
 | Method & path | Request body | Response (key fields) | Notes |
 |---|---|---|---|
@@ -23,7 +23,7 @@ or side effects changed. Every route returns `{'error': 'MISSION_NOT_FOUND'}` or
 | `GET /api/missions/{mid}/findings/page?after=&limit=` | — | `{mission_id, items:[{id, seq, ...redacted finding fields}], next_after, returned}` | `id` is the real, stable row id (fixed from an earlier version that only exposed `seq`) |
 | `GET /api/missions/{mid}/evidence/page?after=&limit=` | — | Same shape as findings/page | **Redacted by default** — see Section 3 |
 | `GET /api/missions/{mid}/evidence/{eid}/unredacted` | — | The full, unredacted evidence item | Explicit reveal only; emits `evidence.unredacted_reveal` for audit |
-| `GET /api/missions/{mid}/events?after=&limit=&types=` | — | Same shape as existing `GET /api/missions/{mid}/events`, plus the new `types` filter | `types` is a comma-separated list; omitting it is identical to pre-1.0.0 behavior |
+| `GET /api/missions/{mid}/events?after=&limit=&types=` | — | Same shape as existing `GET /api/missions/{mid}/events`, plus the new `types` filter | `types` is a comma-separated list; omitting it is identical to pre-release behavior |
 
 ## 2. Architecture notes
 
@@ -35,7 +35,7 @@ or side effects changed. Every route returns `{'error': 'MISSION_NOT_FOUND'}` or
   safely represent "archived" — a program would silently un-archive on the next mission event.
 - **Manual terminal execution is not a separate code path.** `POST /api/missions/{mid}/terminal`
   (pre-existing, unchanged) calls `eng.tools.call(mid, 'terminal.exec', args)` — the exact same
-  function every automated tool call goes through. Wiring the v13 UI's Send button to this
+  function every automated tool call goes through. Wiring the 1.0.0 UI's Send button to this
   endpoint inherits scope checking, authorization evaluation, rate limiting, and audit event
   emission automatically; there is no bypass to maintain.
 - **Evidence is deliberately unredacted at rest.** `app/tools.py`'s evidence-construction code
@@ -81,7 +81,7 @@ evidence storage itself stays unredacted):
 ## 4. Setup and upgrade instructions
 
 No database migration step is required beyond the app's existing startup `init()` check.
-Upgrading an existing v12.0.2 deployment in place:
+Upgrading an existing v1.0.0 deployment in place:
 
 1. Back up the existing SQLite database file (copy it; `init()` only adds columns/tables,
    never drops or rewrites existing data, but a backup costs nothing).
@@ -89,13 +89,13 @@ Upgrading an existing v12.0.2 deployment in place:
    `programs.archived_at` column via `ALTER TABLE` (same pattern already used for
    `missions.program_id` in the existing codebase) — existing rows get `archived_at = NULL`
    (i.e., not archived), which is the correct default.
-3. The v12 frontend (`web/index.html`) is unaffected and continues to work unchanged. The v13
+3. The legacy frontend (`web/index.html`) is unaffected and continues to work unchanged. The 1.0.0
    frontend (`web/1.0.0.html`) is a new, additional static file served from the same `/static`
-   mount — visiting `/static/v13.html` instead of `/static/index.html` is the only difference.
+   mount — visiting `/static/1.0.0.html` instead of `/static/index.html` is the only difference.
 4. Copy `.env.example` to `.env` and fill in real credentials if not already configured
    (reconstructed in this release from the actual `os.getenv()` calls in `app/*.py`).
 5. Run `python3 -m pytest` — expect all tests passing with the same count reported in
-   `docs/CHANGELOG.md`'s v13 entries.
+   `docs/CHANGELOG.md`'s 1.0.0 entries.
 
 ## 5. Known, explicitly out-of-scope items
 
