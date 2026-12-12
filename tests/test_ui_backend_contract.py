@@ -411,7 +411,7 @@ def test_system_overview_contract():
     assert r.status_code==200
     body=r.json()
     assert {'models','integrations','tools','database','usage','version'} <= set(body)
-    assert body['version']=='12.0.2'
+    assert body['version']=='1.0.0'
 
 def test_program_create_persists_program_and_run(tmp_path, monkeypatch):
     monkeypatch.setenv('DB_PATH', str(tmp_path/'program.sqlite'))
@@ -562,7 +562,7 @@ def test_event_history_is_bounded_and_incremental():
 def test_version_bump_is_complete():
     import app
     version=app.__version__
-    assert version=='12.0.2'
+    assert version=='1.0.0'
     assert version in Path('run_kali.sh').read_text()
     assert f'v{version}' in Path('web/style.css').read_text()
     assert f'app.js?v={version}' in Path('web/index.html').read_text()
