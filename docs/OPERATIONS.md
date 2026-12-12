@@ -38,9 +38,7 @@ this value (see `docs/API-CONTRACTS.md`).
 
 ## First-time installation
 
-For a fresh 1.0.0 installation, follow the Quick Start in `README.md`. Existing development databases are retained; the additive `programs.archived_at` column is created automatically.
-on first startup via the same additive `ALTER TABLE` pattern already used for
-`missions.program_id`. Full detail in `docs/API-CONTRACTS.md`, Section 4.
+For a fresh 1.0.0 installation, follow the Quick Start in `README.md`. When an existing development database is opened, the additive `programs.archived_at` column is created automatically on first startup. This uses the same additive migration approach as the existing `missions.program_id` column. See `docs/API-CONTRACTS.md`, Section 4.
 
 ## Data
 
