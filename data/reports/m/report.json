@@ -1,0 +1,68 @@
+{
+  "mission": {
+    "id": "m",
+    "name": "Queued",
+    "goal": "g",
+    "scope": "example.com",
+    "config": "{\"autopilot\": true, \"network_scope\": \"example.com\"}",
+    "state": "REPORT_READY",
+    "created": 1793702455.639397,
+    "updated": 1793702455.6417406,
+    "program_id": "prog-m"
+  },
+  "config": {
+    "autopilot": true,
+    "network_scope": "example.com"
+  },
+  "tasks": [
+    {
+      "kind": "dns",
+      "title": "Resolve",
+      "target": "example.com",
+      "priority": 1,
+      "id": "t1",
+      "status": "done",
+      "attempts": 0,
+      "max_attempts": null,
+      "budget_seconds": 120,
+      "depends_on": [],
+      "provider": "auto",
+      "result_summary": {
+        "objective": "resolve host",
+        "allowed_tools": [
+          "network.dns"
+        ],
+        "verification": "check result",
+        "worker_instructions": "resolve it",
+        "sequence": 1,
+        "master_args": {},
+        "worker_tool": "network.dns",
+        "worker_result_summary": {
+          "addresses": [
+            "203.0.113.10"
+          ]
+        }
+      },
+      "created_at": 1793702455.6395442,
+      "updated_at": 1793702455.6408381
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "tool-result",
+      "source": "example.com",
+      "content": "{\"addresses\": [\"203.0.113.10\"], \"ok\": true}",
+      "sha256": "bcc358c0eff8be87c506d4eac9c44d28ba7ba87759752b61f2eaa57852a58d87",
+      "metadata": {
+        "program_id": "prog-m",
+        "mission_id": "m",
+        "task_id": "t1",
+        "tool": "network.dns"
+      },
+      "id": "23376eeacc",
+      "created_at": 1793702455.641033
+    }
+  ],
+  "findings": [],
+  "generated_at": 1793702455.6425397
+}
