@@ -20,7 +20,7 @@ cp .env.example .env
 
 Default URL: `http://127.0.0.1:8787`
 
-- Current operator interface: `http://127.0.0.1:8787/static/v13.html`
+- Current 1.0.0 operator interface: `http://127.0.0.1:8787/` (also available at `/static/workbench.html`)
 - Legacy interface: `http://127.0.0.1:8787/static/index.html`
 
 ## Validate an install
@@ -40,7 +40,7 @@ this value (see `docs/API-CONTRACTS.md`).
 
 For a fresh 1.0.0 installation, follow the Quick Start in `README.md`. Existing development databases are retained; the additive `programs.archived_at` column is created automatically.
 on first startup via the same additive `ALTER TABLE` pattern already used for
-`missions.program_id`. Full detail in `docs/V13-API-CONTRACTS.md`, Section 4.
+`missions.program_id`. Full detail in `docs/API-CONTRACTS.md`, Section 4.
 
 ## Data
 
