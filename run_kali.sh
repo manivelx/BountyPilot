@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# BountyPilot 12.0.2
+# BountyPilot 1.0.0
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
