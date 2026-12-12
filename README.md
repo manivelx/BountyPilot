@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/runtime-Kali%20Linux-0b79b7?style=for-the-badge" alt="Kali Linux runtime">
   <img src="https://img.shields.io/badge/master-Model%20Router-0876cf?style=for-the-badge" alt="Model Router master">
   <img src="https://img.shields.io/badge/worker-Qwen3--14B-7b3fe4?style=for-the-badge" alt="Qwen worker">
-  <img src="https://img.shields.io/badge/tests-Pytest%20%2B%20CI-20c997?style=for-the-badge" alt="261 tests passed">
+  <img src="https://img.shields.io/badge/tests-Pytest%20%2B%20CI-20c997?style=for-the-badge" alt="Automated tests">
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10+-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
@@ -19,7 +19,7 @@
 
 > **AI proposes. BountyPilot decides. Kali executes. Evidence proves.**
 
-BountyPilot 1.0.0 includes a ground-up visual rebuild of the frontend on a **Red & White** design system (light-first, with a genuinely distinct dark variant, not an inversion) plus a command palette, keyboard navigation, and a reworked Watchfloor terminal. See `docs/CHANGELOG.md` for the full history of how it got here.
+BountyPilot 1.0.0 includes a ground-up visual rebuild of the frontend on a **Red & White** design system (light-first, with a genuinely distinct dark variant, not an inversion) plus a command palette, keyboard navigation, and a reworked Watchfloor terminal. See `docs/CHANGELOG.md` for the 1.0.0 release contents.
 
 ## What BountyPilot is
 
@@ -29,7 +29,7 @@ The product is **Kali-first and Kali-only as a BountyPilot runtime**. Windows is
 
 ## BountyPilot 1.0.0 — initial public release
 
-The initial public release includes the five-screen operator interface (Live, Needs You, Findings & Evidence, Plan, Rules & Setup) and four drawers (Terminal, Chat, Event Log, Inspector). Its controls are connected to real backend endpoints; the interface does not rely on fabricated mission data.
+The initial public release includes the default five-screen operator interface (Live, Needs You, Findings & Evidence, Plan, Rules & Setup) and four drawers (Terminal, Chat, Event Log, Inspector). Its controls are connected to real backend endpoints; the interface does not rely on fabricated mission data.
 
 - **Program lifecycle**: create a program with zero missions (`POST /api/programs/bare`),
   reversible archive/restore, metadata-only editing — all additive, all tested.
@@ -42,7 +42,7 @@ The initial public release includes the five-screen operator interface (Live, Ne
 - **Inspector**: real model-request trace, context bundles, and retrieved memory — not
   placeholder categories.
 
-See `docs/API-CONTRACTS.md` for API contracts, architecture notes, security notes and setup instructions. See `docs/CHANGELOG.md` for the initial release contents and `docs/future-plans/` for explicitly deferred plans.
+See `docs/API-CONTRACTS.md` for API contracts, architecture notes, security notes and setup instructions. See `docs/CHANGELOG.md` for the initial release contents, `docs/DEVELOPMENT-HISTORY.md` for internal build notes, and `docs/future-plans/` for explicitly deferred plans.
 
 The application, package and UI/API contract report version **1.0.0**. This is the first public release of the repository; internal development snapshots are not presented as earlier public releases.
 
@@ -347,7 +347,9 @@ STOP preserves Mission state, evidence and history. An uncertain process outcome
 
 ## Documentation
 
-- `docs/CHANGELOG.md` — full release history
+- `docs/CHANGELOG.md` — public release history (starting at 1.0.0)
+- `docs/DEVELOPMENT-HISTORY.md` — internal pre-release engineering notes
+- `docs/future-plans/` — deferred future plans
 - `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md` — architecture and build notes
 - `docs/CONTROLDesk-INTEGRATION-AUDIT.md` and `docs/V13.0.1-RELEASE-AUDIT.md` — UI prototype inventory and route map from the original ControlDesk integration pass
 
