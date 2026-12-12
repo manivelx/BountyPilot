@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/runtime-Kali%20Linux-0b79b7?style=for-the-badge" alt="Kali Linux runtime">
   <img src="https://img.shields.io/badge/master-Model%20Router-0876cf?style=for-the-badge" alt="Model Router master">
   <img src="https://img.shields.io/badge/worker-Qwen3--14B-7b3fe4?style=for-the-badge" alt="Qwen worker">
-  <img src="https://img.shields.io/badge/tests-261%20passed-20c997?style=for-the-badge" alt="261 tests passed">
+  <img src="https://img.shields.io/badge/tests-Pytest%20%2B%20CI-20c997?style=for-the-badge" alt="261 tests passed">
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10+-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
@@ -293,7 +293,7 @@ node --check web/app.js
 bash -n run_kali.sh
 ```
 
-The current verified build contains **221 passing tests**. Live Azure, LM Studio, Burp MCP and HexStrike connectivity is not claimed unless it was tested in the real environment — see `docs/CHANGELOG.md` for exactly what has and hasn't been verified against live infrastructure.
+The automated test suite is run by GitHub Actions on pushes and pull requests to `main`. Run `python -m pytest -q` locally for the current test count and results. Passing automated tests do **not** prove live Azure Model Router, Windows LM Studio/Qwen, Kali, Burp MCP or HexStrike connectivity; those require checks from the actual deployment environment.
 
 ## Repository layout
 
