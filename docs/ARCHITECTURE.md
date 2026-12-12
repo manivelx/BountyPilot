@@ -1,6 +1,6 @@
 # BountyPilot 10.29 architecture
 
-> **v13 note:** program/mission backend read models, archive/restore, and the manual terminal + evidence-redaction design are documented separately in `docs/V13-API-CONTRACTS.md` — this file is unmodified otherwise.
+> **1.0.0 note:** the API contracts for program/mission read models, archive/restore, manual terminal authorization and evidence redaction are documented in `docs/API-CONTRACTS.md`.
 
 ```text
 User briefing
