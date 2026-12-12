@@ -351,7 +351,7 @@ STOP preserves Mission state, evidence and history. An uncertain process outcome
 - `docs/DEVELOPMENT-HISTORY.md` — internal pre-release engineering notes
 - `docs/future-plans/` — deferred future plans
 - `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md` — architecture and build notes
-- `docs/CONTROLDesk-INTEGRATION-AUDIT.md` and `docs/V13.0.1-RELEASE-AUDIT.md` — UI prototype inventory and route map from the original ControlDesk integration pass
+- `docs/CONTROLDesk-INTEGRATION-AUDIT.md` and `docs/V1.0.0-RELEASE-AUDIT.md` — UI prototype inventory and route map from the original ControlDesk integration pass
 
 ## License / project status
 
