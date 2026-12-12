@@ -841,7 +841,7 @@ async def mission_now(mid:str):
 
 @app.get('/api/ui/contract')
 async def ui_contract():
-    return {'version':'13.0.0'}
+    return {'version':'1.0.0'}
 
 @app.get('/api/missions/{mid}/assurance')
 async def mission_assurance(mid:str):
