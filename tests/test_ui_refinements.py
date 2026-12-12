@@ -32,10 +32,10 @@ def test_sidebar_and_modal_remain_horizontal_overflow_safe():
 def test_patch_version_is_consistent():
     import app
 
-    assert app.__version__ == '12.0.2'
-    assert 'v12.0.2' in (ROOT / 'web' / 'style.css').read_text(encoding='utf-8')
-    assert 'app.js?v=12.0.2' in (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
-    assert '12.0.2' in (ROOT / 'README.md').read_text(encoding='utf-8')
+    assert app.__version__ == '1.0.0'
+    assert 'v1.0.0' in (ROOT / 'web' / 'style.css').read_text(encoding='utf-8')
+    assert 'app.js?v=1.0.0' in (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
+    assert '1.0.0' in (ROOT / 'README.md').read_text(encoding='utf-8')
 
 
 def test_watchfloor_fractional_tracks_fit_without_percentage_gap_overflow():
@@ -142,8 +142,8 @@ def test_v11_4_work_package_projection_and_progress_use_work_package_count():
 
 def test_v11_4_static_assets_are_cache_busted_after_ui_fix():
     html=(ROOT/'web'/'index.html').read_text(encoding='utf-8')
-    assert '/static/style.css?v=12.0.2' in html
-    assert '/static/app.js?v=12.0.2' in html
+    assert '/static/style.css?v=1.0.0' in html
+    assert '/static/app.js?v=1.0.0' in html
 
 
 def test_v11_8_terminal_is_direct_kali_and_has_no_legacy_container_runtime():
@@ -255,9 +255,9 @@ def test_workspace_preferences_explicitly_do_not_change_execution_authority():
 
 def test_patch_version_is_consistent_v11012():
     import app
-    assert app.__version__ == '12.0.2'
-    assert 'style.css?v=12.0.2' in (ROOT/'web'/'index.html').read_text(encoding='utf-8')
-    assert 'app.js?v=12.0.2' in (ROOT/'web'/'index.html').read_text(encoding='utf-8')
+    assert app.__version__ == '1.0.0'
+    assert 'style.css?v=1.0.0' in (ROOT/'web'/'index.html').read_text(encoding='utf-8')
+    assert 'app.js?v=1.0.0' in (ROOT/'web'/'index.html').read_text(encoding='utf-8')
 
 
 def test_operator_can_customize_watchfloor_panel_visibility_persistently():
