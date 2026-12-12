@@ -5,3 +5,11 @@ __pycache__/
 *.sqlite-shm
 *.sqlite-wal
 data/reports/*/
+
+# Local credentials and runtime state
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
